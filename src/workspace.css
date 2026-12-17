@@ -1,0 +1,37 @@
+.submenu{position:relative}
+.submenu .menu{left:98%;top:-3px;display:none}
+.submenu:hover .menu,.submenu:focus-within .menu{display:block}
+.desk{flex:1;display:flex;flex-direction:column;min-height:0;background:#d6dbe2;border:1px solid #728699;margin:4px}
+.desk .tools span{margin-left:auto;padding-right:10px;color:#425671}
+.sheets{display:flex;padding:7px 6px 0;background:#acb9ca;border-bottom:1px solid #747e8d;gap:2px}
+.sheets button{border:1px solid #818b9b;border-bottom:0;border-radius:4px 4px 0 0;background:linear-gradient(#f6f7fa,#c3ccd8);box-shadow:inset 0 4px var(--stripe);padding:7px 23px 4px;font-size:12px;--stripe:#397cbe}
+.sheets button:nth-child(2){--stripe:#389861}
+.sheets button:nth-child(3){--stripe:#bc8240}
+.sheets button:nth-child(4){--stripe:#9667ad}
+.sheets .on{background:#e8ebee;font-weight:bold;position:relative;bottom:-1px}
+.board{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,150px);grid-auto-rows:110px;gap:12px;align-content:start;padding:19px;background:linear-gradient(#e8ebee,#d3d9e0);box-shadow:inset 1px 0 white}
+.tile,.vacant{background:linear-gradient(#fbfcfe,#e6ebf0 70%,#d1d9e2);border:1px solid #78879b;border-radius:2px;box-shadow:inset 2px 2px #fff,inset -2px -2px #b1bac6,2px 2px 1px #76839970;position:relative;flex-direction:column;gap:5px;padding:8px 4px 5px}
+.tile b{font-size:13px;color:#153e70}
+.tile svg{filter:drop-shadow(1px 2px 1px #37557640)}
+.tile small{font-size:10px;color:#44546a}
+.tile.focused{background:linear-gradient(#ecf7ff,#afcff5);outline:2px solid #2760aa}
+.tile .badge{position:absolute;right:8px;top:7px;font-size:11px;color:#ae3023;font-weight:bold}
+.vacant{background:none;box-shadow:none;border:1px dashed #8290a1;color:#405675}
+.desk-info{display:flex;align-items:center;font-size:12px;gap:8px;height:29px;padding:0 10px;background:var(--grad);border-top:1px solid #91a9c5}
+.desk-info button{font-weight:bold;border:1px solid #8299b1;background:var(--grad)}
+.popup{position:fixed;width:236px}
+.shade .db{width:565px}
+.db select{width:100%}
+.db-list{height:198px;overflow:auto;background:white;border:1px solid #8395ab}
+.db-list button{display:flex;justify-content:start;width:100%;border:0;background:white;gap:10px}
+.db-list button.selected{background:#215c9e;color:white}
+.db-list button b{width:155px;text-align:left;font-weight:normal}
+.db-list button span{font-size:12px;margin-right:auto}
+.db p{font-size:12px;color:#355376}
+
+header strong small{font:normal 13px Tahoma,Arial;color:#d3e6fb}
+header span b{color:#fff}
+.about-logo{display:flex;align-items:center;gap:14px;background:linear-gradient(115deg,#113565,#396ba3);padding:14px;color:#fff;margin:-16px -16px 16px;font-size:12px}
+.about-logo strong{display:block;font-size:24px;margin-bottom:6px}
+.board{position:relative;isolation:isolate}
+.watermark{position:absolute;right:4%;bottom:3%;width:min(30vw,340px);pointer-events:none;z-index:-1;filter:grayscale(1) brightness(.53);opacity:.085}

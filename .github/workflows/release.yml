@@ -1,0 +1,79 @@
+name: Проверка и выпуск ЛОТОС
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lotos-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Сборка, PostgreSQL и HTTPS
+        run: bash ops/verify.sh
+      - name: Упаковать проверенные образы
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          docker save "lotos-web:$GITHUB_SHA" "lotos-proxy:$GITHUB_SHA" | gzip -1 > images.tar.gz
+          sha256sum images.tar.gz > images.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          name: lotos-${{ github.sha }}
+          path: |
+            images.tar.gz
+            images.sha256
+            compose.yaml
+            init.sql
+            ops/deploy.sh
+          compression-level: 0
+          retention-days: 3
+          if-no-files-found: error
+
+  deploy:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.LOTOS_CD == 'enabled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: lotos-${{ github.sha }}
+      - name: Доставка на VPS и проверка запуска
+        shell: bash
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+          DEPLOY_PORT: ${{ vars.DEPLOY_PORT || '22' }}
+          SSH_KEY: ${{ secrets.DEPLOY_KEY }}
+          HOST_KEY: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          [[ "$DEPLOY_HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]]
+          [[ "$DEPLOY_USER" =~ ^[a-z_][a-z0-9_-]*$ ]]
+          [[ "$DEPLOY_PORT" =~ ^[0-9]{1,5}$ ]]
+          sha256sum -c images.sha256
+          umask 077
+          ssh_dir=$(mktemp -d)
+          trap 'rm -f "$ssh_dir/key" "$ssh_dir/hosts"' EXIT
+          printf '%s\n' "$SSH_KEY" > "$ssh_dir/key"
+          printf '%s\n' "$HOST_KEY" > "$ssh_dir/hosts"
+          unset SSH_KEY HOST_KEY
+          opts=(-o BatchMode=yes -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes -o "UserKnownHostsFile=$ssh_dir/hosts" -i "$ssh_dir/key" -o "Port=$DEPLOY_PORT")
+          target="$DEPLOY_USER@$DEPLOY_HOST"
+          dir="/opt/lotos/releases/$GITHUB_SHA"
+          ssh "${opts[@]}" "$target" "umask 077 && mkdir -p $dir"
+          scp "${opts[@]}" images.tar.gz images.sha256 compose.yaml init.sql ops/deploy.sh "$target:$dir/"
+          ssh "${opts[@]}" "$target" "bash $dir/deploy.sh $GITHUB_SHA"

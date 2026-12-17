@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ХСЛ ЛОТОС — Авторизация</title>
+<link rel="icon" href="/static/logo.svg"><link rel="stylesheet" href="/static/app.css">
+</head><body class="access">
+<form class="dialog" method="post">
+  {% csrf_token %}
+  <div class="bar">ХСЛ ЛОТОС — {% if activation %}Регистрация сотрудника{% else %}Вход в систему{% endif %}</div>
+  <div class="fields">
+    <div class="about-logo"><img src="/static/logo.svg" alt="" width="58">
+      <div><strong>ХСЛ ЛОТОС 11.0.1</strong>Корпоративная система электронного документооборота</div>
+    </div>
+    {% if activation %}<p>Введите код, полученный у администратора, и задайте пароль.</p>{% endif %}
+    {{ form.non_field_errors }}
+    {% for f in form %}{{ f.errors }}<label>{{ f.label }}{{ f }}</label>{% endfor %}
+    {% for f in passwords %}{{ f.errors }}<label>{{ f.label }}{{ f }}</label>{% endfor %}
+    <div class="row end">
+      {% if activation %}<a href="/login/">Вернуться ко входу</a><button class="primary">Активировать</button>
+      {% else %}<a href="/activate/">У меня есть приглашение</a><button class="primary">Войти</button>{% endif %}
+    </div>
+  </div>
+</form>
+</body></html>

@@ -1,0 +1,11 @@
+.memo-picker {display:flex;align-items:start;gap:8px;margin-bottom:10px}
+.memo-picker label {flex:1;margin:0}
+.memo-picker select,.memo select {width:100%;min-width:0}
+.memo fieldset {margin:12px 0;padding:12px 12px 0;border:1px solid #9aafca}
+.memo legend {font-weight:bold;color:#234877}
+.memo label {grid-template-columns:175px minmax(0,1fr)}
+.memo-preview {white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45;border:1px solid #9aafca;background:white;padding:12px;max-height:210px;overflow:auto}
+.memo-preview b {display:block;color:#193e70;margin-bottom:10px}
+.memo .error {margin:0;padding:6px 0}
+.desk .tools span {white-space:nowrap}
+@media(max-width:940px){.desk .tools span{display:none}}
